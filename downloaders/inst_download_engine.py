@@ -17,7 +17,7 @@ def catch_reel(url):
     try:
         ydl_opts = {
             'quiet': True,
-            'cookiefile': COOKIE_FILE,
+            # 'cookiefile': COOKIE_FILE,
         }
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -32,7 +32,7 @@ def download_post(url, user_id):
         'format': 'bestvideo[vcodec^=avc1]+bestaudio[acodec^=mp4a]/best',
         'outtmpl': os.path.join(MEDIA_DIR, '%(title)s.%(ext)s'),
         'merge_output_format': 'mp4',
-        'cookiefile': COOKIE_FILE,
+        # 'cookiefile': COOKIE_FILE,
         'quiet': True,
     }
     

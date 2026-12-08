@@ -85,12 +85,19 @@ def download_sync(stream, user_id, url, title):
     ydl_opts = {
         'format': stream.get('format_id'),
         'quiet': True,
-        'outtmpl': os.path.join(MEDIA_DIR, '%(title)s.%(ext)s')
+        'outtmpl': os.path.join(MEDIA_DIR, '%(title)s.%(ext)s'),
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        ydl.download([url])
-    filepath = os.path.join(MEDIA_DIR, f"{title}.{stream.get('ext')}")
-    return filepath
+        info = ydl.extract_info(url, download=True)
+
+        # Take the real path from yt-dlp instead of rebuilding it from the title.
+        # yt-dlp may change the filename (e.g. "|" -> "｜"), change the extension,
+        # truncate it, or apply post-processing.
+        requested = info.get('requested_downloads') or []
+        if requested and requested[0].get('filepath'):
+            return requested[0]['filepath']
+
+        return ydl.prepare_filename(info)
 
 
 async def download_yt(streams, stream, user_id, url, title):
